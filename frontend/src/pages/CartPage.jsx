@@ -1,10 +1,13 @@
 import { Link } from 'react-router-dom';
 import { useCart } from '../context/CartContext';
 
-function CartPage() {
-  const { items, removeItem, itemCount } = useCart();
+function formatCLP(value) {
+  return `$${Number(value).toLocaleString('es-CL')}`;
+}
 
-  const total = items.reduce((sum, item) => sum + item.price * item.quantity, 0);
+function CartPage() {
+  const { items, removeItem, updateQuantity, clearCart, itemCount, total } =
+    useCart();
 
   if (itemCount === 0) {
     return (
@@ -24,14 +27,30 @@ function CartPage() {
           <li key={item.id}>
             <strong>{item.name}</strong>
             <p>
-              ${Number(item.price).toLocaleString('es-CL')} x {item.quantity} ={' '}
-              ${(item.price * item.quantity).toLocaleString('es-CL')}
+              {formatCLP(item.price)} x {item.quantity} ={' '}
+              {formatCLP(Number(item.price) * item.quantity)}
             </p>
-            <button onClick={() => removeItem(item.id)}>Eliminar</button>
+            <div>
+              <button
+                onClick={() => updateQuantity(item.id, item.quantity - 1)}
+                aria-label={`Quitar una unidad de ${item.name}`}
+              >
+                -
+              </button>
+              <span> {item.quantity} </span>
+              <button
+                onClick={() => updateQuantity(item.id, item.quantity + 1)}
+                aria-label={`Agregar una unidad de ${item.name}`}
+              >
+                +
+              </button>
+              <button onClick={() => removeItem(item.id)}>Eliminar</button>
+            </div>
           </li>
         ))}
       </ul>
-      <h2>Total: ${total.toLocaleString('es-CL')}</h2>
+      <h2>Total: {formatCLP(total)}</h2>
+      <button onClick={clearCart}>Vaciar carrito</button>
     </div>
   );
 }

@@ -27,10 +27,44 @@ export function CartProvider({ children }) {
     setItems((prevItems) => prevItems.filter((item) => item.id !== productId));
   }
 
-  const itemCount = items.reduce((total, item) => total + item.quantity, 0);
+  // Fija la cantidad de un item. Si queda en 0 o menos, lo elimina.
+  function updateQuantity(productId, quantity) {
+    if (quantity <= 0) {
+      removeItem(productId);
+      return;
+    }
+
+    setItems((prevItems) =>
+      prevItems.map((item) =>
+        item.id === productId ? { ...item, quantity } : item
+      )
+    );
+  }
+
+  function clearCart() {
+    setItems([]);
+  }
+
+  const itemCount = items.reduce((sum, item) => sum + item.quantity, 0);
+
+  // El precio llega como texto desde la API ("5990.00"), por eso Number()
+  const total = items.reduce(
+    (sum, item) => sum + Number(item.price) * item.quantity,
+    0
+  );
 
   return (
-    <CartContext.Provider value={{ items, addItem, removeItem, itemCount }}>
+    <CartContext.Provider
+      value={{
+        items,
+        addItem,
+        removeItem,
+        updateQuantity,
+        clearCart,
+        itemCount,
+        total,
+      }}
+    >
       {children}
     </CartContext.Provider>
   );
