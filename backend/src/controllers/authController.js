@@ -11,10 +11,16 @@ function generateToken(user) {
   );
 }
 
+// Normaliza el email para guardarlo y buscarlo siempre igual
+function normalizeEmail(email) {
+  return String(email).trim().toLowerCase();
+}
+
 // POST /api/auth/register
 async function register(req, res) {
   try {
-    const { name, email, password } = req.body;
+    const { name, password } = req.body;
+    const email = req.body.email ? normalizeEmail(req.body.email) : '';
 
     if (!name || !email || !password) {
       return res.status(400).json({ error: 'Nombre, email y contraseña son obligatorios' });
@@ -24,12 +30,17 @@ async function register(req, res) {
     }
 
     const existing = await UserModel.findByEmail(email);
+
     if (existing) {
       return res.status(409).json({ error: 'Ya existe una cuenta con ese email' });
     }
 
     const passwordHash = await bcrypt.hash(password, 10);
-    const user = await UserModel.create({ name, email, passwordHash });
+    const user = await UserModel.create({
+      name: name.trim(),
+      email,
+      passwordHash,
+    });
     const token = generateToken(user);
 
     res.status(201).json({ user, token });
@@ -42,7 +53,8 @@ async function register(req, res) {
 // POST /api/auth/login
 async function login(req, res) {
   try {
-    const { email, password } = req.body;
+    const { password } = req.body;
+    const email = req.body.email ? normalizeEmail(req.body.email) : '';
 
     if (!email || !password) {
       return res.status(400).json({ error: 'Email y contraseña son obligatorios' });
@@ -51,6 +63,7 @@ async function login(req, res) {
     const user = await UserModel.findByEmail(email);
     if (!user) {
       return res.status(401).json({ error: 'Credenciales inválidas' });
+
     }
 
     const validPassword = await bcrypt.compare(password, user.password_hash);

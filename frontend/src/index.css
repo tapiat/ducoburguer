@@ -109,3 +109,39 @@ code {
   padding: 4px 8px;
   background: var(--code-bg);
 }
+nav {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 2rem;
+  padding: 1rem 2rem;
+  border-bottom: 1px solid var(--border);
+}
+
+nav a {
+  color: var(--text-h);
+  text-decoration: none;
+}
+
+nav a:hover {
+  color: var(--accent);
+}
+nav {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 2rem;
+  padding: 1rem 2rem;
+  border-bottom: 1px solid var(--border);
+}
+
+nav a {
+  color: var(--text-h);
+  text-decoration: none;
+}
+
+nav a:hover {
+  color: var(--accent);
+}
